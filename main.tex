@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do-\do_}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,fit,backgrounds,calc}
+\usepackage[margin=1in]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{enumitem}
+
+% Custom colors
+\definecolor{prideblue}{RGB}{41,128,185}
+\definecolor{mcpgreen}{RGB}{39,174,96}
+\definecolor{llmpurple}{RGB}{142,68,173}
+\definecolor{olsorange}{RGB}{230,126,34}
+\definecolor{pmcred}{RGB}{231,76,60}
+\definecolor{lightgray}{RGB}{245,245,245}
+
+% Listings style for JSON/code
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{lightgray},
+  frame=single,
+  framerule=0pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+}
+
+% Title
+\title{\textbf{Finding hidden gems in proteomics data: AI-powered dataset discovery through the PRIDE MCP server}}
+
+\author{
+    Selvakumar Kamatchinathan$^{1}$, Suresh Hewapathirana$^{1}$, Jingwen Bai$^{1}$,\\
+    Chakradhar Bandla$^{1}$, Deepti J Kundu$^{1}$, Nithu Sara John$^{1}$,\\
+    Juan Antonio Vizca\'{i}no$^{1}$, Yasset Perez-Riverol$^{1,*}$\\[0.5em]
+    \small $^{1}$European Molecular Biology Laboratory, European Bioinformatics Institute (EMBL-EBI),\\
+    \small Wellcome Trust Genome Campus, Hinxton, Cambridge CB10 1SD, UK\\
+    \small $^{*}$Corresponding author: yperez@ebi.ac.uk
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% Abstract
+\begin{abstract}
+The PRIDE database is the world's largest repository for mass spectrometry-based proteomics data, hosting over 35,000 public datasets. However, discovering relevant datasets for reuse remains challenging due to the heterogeneity of metadata, the complexity of experimental designs, and the lack of intelligent search interfaces that understand biological context. Here we present the PRIDE MCP (Model Context Protocol) server, an open-source tool that enables Large Language Models (LLMs) to programmatically access and cross-reference proteomics data from PRIDE, ProteomeXchange, Europe PMC, and the Ontology Lookup Service (OLS). Built on Anthropic's MCP standard, the server exposes 13 specialized tools that allow AI assistants to perform multi-source searches, resolve ontology terms, retrieve dataset metadata, and correlate datasets with scientific literature --- all through natural language conversations. We demonstrate how this architecture enables researchers to discover underutilized ``hidden gem'' datasets through intelligent, context-aware queries that combine biological knowledge with repository-scale search capabilities. The PRIDE MCP server is freely available at \url{https://github.com/PRIDE-Archive/pride-mcp-server} and is deployed as a hosted service at \url{https://www.ebi.ac.uk/pride/services/pride-mcp}.
+
+\noindent\textbf{Keywords:} proteomics, PRIDE, Model Context Protocol, large language models, dataset discovery, data reuse, FAIR
+\end{abstract}
+
+% ======================================================================
+\section{Introduction}
+% ======================================================================
+
+The PRIDE database \citep{PerezRiverol2025} is the world-leading repository for mass spectrometry-based proteomics data and a founding member of the ProteomeXchange consortium \citep{Deutsch2026}. As of early 2026, PRIDE hosts over 35,000 public datasets encompassing a wide range of organisms, tissues, diseases, and experimental strategies. Aligned with the FAIR principles --- Findable, Accessible, Interoperable, and Reusable \citep{Wilkinson2016} --- PRIDE has invested heavily in metadata standardization, programmatic access through REST APIs \citep{Perez2019}, and command-line tools such as \texttt{pridepy} \citep{Kamatchinathan2025} to enable data reuse.
+
+Despite these efforts, discovering the right dataset for a specific research question remains a significant challenge. Researchers often need to combine information from multiple sources --- dataset metadata, associated publications, ontology terms, and cross-repository links --- to identify datasets suitable for reanalysis. Traditional keyword-based search interfaces, while effective for simple queries, struggle with complex, multi-faceted discovery tasks such as ``find phosphoproteomics datasets from Alzheimer's disease studies using timsTOF instruments that have been cited in independent publications.'' Such queries require understanding biological context, resolving domain-specific terminology, and cross-referencing across heterogeneous data sources --- capabilities that are natural for humans but difficult to encode in conventional search engines.
+
+Large Language Models (LLMs) have emerged as powerful tools for understanding and generating natural language, with demonstrated capabilities in scientific reasoning, literature synthesis, and code generation \citep{Thirunavukarasu2023}. Recognizing this potential, PRIDE has been progressively moving toward an AI-assisted data infrastructure. As a first step, we developed the PRIDE chatbot \citep{Bai2024}, a conversational assistant powered by open-source LLMs (llama2, mixtral, chatglm, openhermes) that enables users to interact with PRIDE documentation and discover datasets through natural language. The chatbot demonstrated the value of LLM-based interfaces for proteomics data resources, but was limited by the models' inability to access real-time database content beyond pre-indexed documentation and dataset descriptions.
+
+The Model Context Protocol (MCP), introduced by Anthropic in late 2024, addresses this fundamental limitation by providing a standardized interface through which LLMs can interact directly with external tools and live data sources \citep{MCP2024}. MCP defines a client-server architecture where AI applications (clients) connect to specialized servers that expose tools, resources, and prompts --- enabling LLMs to query databases, call APIs, and process structured data within a conversational workflow. Unlike the chatbot approach, where the LLM operates on a static index of pre-processed content, MCP enables LLMs to execute real-time queries against live APIs, access up-to-the-minute database content, and compose multi-step analytical workflows dynamically.
+
+Here we present the PRIDE MCP server, the next step in PRIDE's AI-assisted infrastructure strategy and an open-source implementation that bridges the gap between LLM-powered natural language understanding and proteomics data infrastructure (Figure~\ref{fig:architecture}). The server exposes 13 specialized tools spanning four major data sources: (i) the PRIDE Archive for proteomics dataset discovery and metadata retrieval, (ii) the ProteomeXchange consortium for cross-repository search, (iii) Europe PMC for scientific literature and citation analysis, and (iv) the Ontology Lookup Service (OLS) for controlled vocabulary and term resolution. By integrating these sources through a unified MCP interface, researchers can conduct sophisticated, multi-source discovery workflows using natural language --- effectively transforming an LLM into a knowledgeable proteomics data librarian.
+
+% ======================================================================
+\section{The PRIDE MCP Server}
+% ======================================================================
+
+\subsection{Architecture and Design}
+
+\begin{sloppypar}
+The PRIDE MCP server is implemented in Python using the official MCP SDK and follows a modular architecture (Figure~\ref{fig:architecture}). The server communicates with LLM clients via the MCP protocol, which supports both local (stdio) and remote (server-sent events, SSE) transport mechanisms. The server is deployed as a hosted service at \url{https://www.ebi.ac.uk/pride/services/pride-mcp}, allowing any MCP-compatible AI assistant --- including Claude Desktop, VS Code with GitHub Copilot, and custom applications --- to connect without local installation.
+\end{sloppypar}
+
+The server wraps four external APIs into a cohesive set of 13 tools (Table~\ref{tab:tools}), each designed for a specific discovery task. Tool responses are formatted as structured JSON, which LLMs can parse, summarize, and cross-reference within a single conversational turn. Importantly, the server implements intelligent query decomposition: when a multi-term query (e.g., ``E.\ coli timsTOF'') returns no results through direct keyword matching, the \texttt{search\_extensive} tool automatically decomposes the query by matching instrument and software terms against the PRIDE facet vocabulary and routing them to the appropriate API filters.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.2cm,
+    every node/.style={font=\small},
+    box/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, thick},
+    tool/.style={draw, rounded corners=2pt, minimum width=2.4cm, minimum height=0.55cm, align=center, font=\scriptsize, thick},
+    source/.style={draw, rounded corners, minimum width=2.5cm, minimum height=0.8cm, align=center, thick, fill=white},
+    arrow/.style={->, thick, >=stealth},
+    darrow/.style={<->, thick, >=stealth},
+]
+
+% LLM Clients
+\node[box, fill=llmpurple!15, draw=llmpurple] (claude) {Claude Desktop};
+\node[box, fill=llmpurple!15, draw=llmpurple, right=1.5cm of claude] (vscode) {VS Code /\\GitHub Copilot};
+\node[box, fill=llmpurple!15, draw=llmpurple, right=1.5cm of vscode] (custom) {Custom AI\\Applications};
+
+% MCP Protocol layer
+\node[box, fill=mcpgreen!15, draw=mcpgreen, minimum width=10.8cm, below=1.0cm of vscode] (mcp) {\textbf{MCP Protocol} (stdio / SSE transport)};
+
+% PRIDE MCP Server
+\node[box, fill=prideblue!15, draw=prideblue, minimum width=10.8cm, below=0.8cm of mcp] (server) {\textbf{PRIDE MCP Server}};
+
+% Tool groups
+\node[tool, fill=prideblue!10, draw=prideblue, below=0.7cm of server, xshift=-4.0cm] (t1) {PRIDE Tools\\(5 tools)};
+\node[tool, fill=olsorange!10, draw=olsorange, below=0.7cm of server, xshift=-1.3cm] (t2) {OLS Tools\\(4 tools)};
+\node[tool, fill=pmcred!10, draw=pmcred, below=0.7cm of server, xshift=1.3cm] (t3) {EuropePMC\\Tools (3 tools)};
+\node[tool, fill=mcpgreen!10, draw=mcpgreen, below=0.7cm of server, xshift=4.0cm] (t4) {ProteomeXchange\\Tools (2 tools)};
+
+% Data sources
+\node[source, fill=prideblue!8, draw=prideblue, below=0.7cm of t1] (pride) {PRIDE\\Archive API};
+\node[source, fill=olsorange!8, draw=olsorange, below=0.7cm of t2] (ols) {Ontology Lookup\\Service (OLS)};
+\node[source, fill=pmcred!8, draw=pmcred, below=0.7cm of t3] (epmc) {Europe PMC\\API};
+\node[source, fill=mcpgreen!8, draw=mcpgreen, below=0.7cm of t4] (px) {ProteomeXchange\\API};
+
+% Arrows
+\draw[darrow, llmpurple] (claude.south) -- (claude.south |- mcp.north);
+\draw[darrow, llmpurple] (vscode.south) -- (mcp.north);
+\draw[darrow, llmpurple] (custom.south) -- (custom.south |- mcp.north);
+\draw[darrow, mcpgreen] (mcp.south) -- (server.north);
+\draw[arrow, prideblue] (server.south) +(-4.0cm,0) -- (t1.north);
+\draw[arrow, olsorange] (server.south) +(-1.3cm,0) -- (t2.north);
+\draw[arrow, pmcred] (server.south) +(1.3cm,0) -- (t3.north);
+\draw[arrow, mcpgreen] (server.south) +(4.0cm,0) -- (t4.north);
+\draw[arrow, prideblue] (t1.south) -- (pride.north);
+\draw[arrow, olsorange] (t2.south) -- (ols.north);
+\draw[arrow, pmcred] (t3.south) -- (epmc.north);
+\draw[arrow, mcpgreen] (t4.south) -- (px.north);
+
+\end{tikzpicture}
+\caption{Architecture of the PRIDE MCP server. LLM clients (top) communicate via the MCP protocol with the PRIDE MCP server, which exposes 13 specialized tools organized into four groups. Each tool group wraps an external API (bottom), enabling AI assistants to search, retrieve, and cross-reference proteomics data, scientific literature, and ontology terms through natural language interactions.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Available Tools}
+
+The 13 tools exposed by the PRIDE MCP server are organized into four functional groups (Table~\ref{tab:tools}):
+
+\begin{table}[H]
+\centering
+\caption{Tools exposed by the PRIDE MCP server, organized by data source. Each tool is callable by any MCP-compatible LLM client through natural language.}
+\label{tab:tools}
+\small
+\begin{tabular}{p{3.2cm} p{3.5cm} p{6.5cm}}
+\toprule
+\textbf{Source} & \textbf{Tool} & \textbf{Description} \\
+\midrule
+\multirow{5}{*}{PRIDE Archive} & \texttt{search\_extensive} & Multi-source parallel search across PRIDE, EuropePMC, OLS, and ProteomeXchange with intelligent query decomposition \\
+ & \texttt{fetch\_projects} & Search PRIDE projects with facet filters (organism, instrument, disease, software) \\
+ & \texttt{get\_project\_details} & Full metadata for a specific PRIDE project \\
+ & \texttt{get\_project\_files} & List files for a project, with optional type filtering \\
+ & \texttt{get\_pride\_facets} & Available filter values with counts \\
+\midrule
+\multirow{4}{*}{OLS} & \texttt{search\_ols\_terms} & Search ontology terms across all OLS ontologies \\
+ & \texttt{get\_ols\_term} & Fetch a specific term by ontology and ID \\
+ & \texttt{list\_ols\_ontologies} & List all available ontologies \\
+ & \texttt{ols\_mcp\_call} & Direct call to any OLS tool \\
+\midrule
+\multirow{3}{*}{Europe PMC} & \texttt{search\_europepmc} & Search publications with PRIDE data linking \\
+ & \texttt{get\_europepmc\_article} & Full article metadata by PubMed ID \\
+ & \texttt{get\_europepmc\_citations} & Citation list for a publication \\
+\midrule
+\multirow{2}{*}{ProteomeXchange} & \texttt{search\_proteomexchange} & Cross-repository dataset search \\
+ & \texttt{get\_proteomexchange} & Dataset details from any PX partner \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{PRIDE Archive tools} provide the core dataset discovery functionality. The \texttt{search\_extensive} tool is the primary entry point, running a single query across up to four sources simultaneously and returning a unified result with cross-source summary and available facet filters for follow-up refinement. The \texttt{fetch\_projects} tool supports fine-grained filtering using exact facet values (e.g., \texttt{organisms:Homo sapiens (Human), instruments:timsTOF Pro}), while \texttt{get\_project\_details} and \texttt{get\_project\_files} enable deep inspection of individual datasets.
+
+\textbf{OLS tools} enable ontology-aware discovery. By resolving biological terms to controlled vocabulary entries (e.g., mapping ``heart disease'' to specific EFO or MONDO terms), LLMs can construct more precise queries. The \texttt{search\_ols\_terms} tool searches across all ontologies in OLS, while \texttt{get\_ols\_term} retrieves detailed term information including definitions, synonyms, and hierarchical relationships.
+
+\textbf{Europe PMC tools} connect datasets to their scientific context. The \texttt{search\_europepmc} tool supports filtering for publications with linked PRIDE data, enabling queries such as ``find open-access Alzheimer's proteomics papers with deposited datasets.'' The \texttt{get\_europepmc\_citations} tool enables citation-based impact assessment of individual datasets.
+
+\textbf{ProteomeXchange tools} extend discovery beyond PRIDE to partner repositories including MassIVE, jPOST, iProX, PeptideAtlas, and Panorama Public, enabling comprehensive cross-repository search with filters for species, instrument, modification, and year.
+
+% ======================================================================
+\section{Use Cases: Discovering Hidden Gems}
+% ======================================================================
+
+The combination of LLM reasoning with multi-source data access enables discovery workflows that would be impractical with traditional search interfaces. We illustrate this with real use cases from conversations with Claude (Anthropic) connected to the PRIDE MCP server.
+
+\subsection{Multi-Criteria Dataset Discovery with File-Level Inspection}
+
+A researcher needed to find a specific benchmark dataset: an \textit{E.\ coli} DIA experiment analyzed with DIA-NN, acquired on a timsTOF instrument, with individual raw files between 1 and 1.5~GB. This query combines four independent constraints (organism, software, instrument, file size) that cannot be expressed in any single search interface. The LLM connected to the PRIDE MCP server decomposed this into a multi-step workflow: (i) \texttt{get\_pride\_facets} to identify the exact facet values for DIA-NN and timsTOF Pro; (ii) \texttt{fetch\_projects} with combined filters (\texttt{organisms:Escherichia coli, instruments:timsTOF Pro, softwares:DIA-NN}), returning 6 candidate projects; (iii) \texttt{get\_project\_details} for each candidate to verify experimental design; and (iv) \texttt{get\_project\_files} to inspect individual file sizes. After evaluating all candidates, the LLM identified PXD053812 (a multi-center \textit{E.\ coli} DIA-LFQ federated study using DIA-NN v1.8.1 and UniProt \textit{E.\ coli} UP000000625) as the best match, with specific files in the 1.0--1.3~GB range, alongside PXD046609 (a pure \textit{E.\ coli} timsTOF dia-PASEF experiment) as a runner-up with files slightly above the size threshold. This type of precise, multi-constraint discovery with file-level granularity would require hours of manual browsing across multiple web pages.
+
+\subsection{Taxonomic Gap Analysis: Bat (Chiroptera) Proteomics}
+
+A researcher asked how many bat proteomics datasets exist across PRIDE and ProteomeXchange partners --- a deceptively simple question that reveals the power of AI-assisted discovery. A direct search for ``Chiroptera'' returned no results, because PRIDE's organism facet stores species-level names rather than taxonomic orders. The LLM recognized this limitation and adopted a systematic strategy: it first queried OLS to resolve Chiroptera into constituent genera, then searched PRIDE genus by genus (\textit{Myotis}, \textit{Pteropus}, \textit{Rhinolophus}, \textit{Desmodus}, \textit{Artibeus}, \textit{Eptesicus}, \textit{Rousettus}, \textit{Tadarida}, \textit{Pipistrellus}), finding 9 datasets in PRIDE across 3 genera. It then extended the search to ProteomeXchange partners via \texttt{search\_proteomexchange}, uncovering 2 additional datasets in jPOST while correctly filtering out false positives from MassIVE and iProX (where ``bat'' matched ``brown adipose tissue'' or \textit{Ipomoea batatas}). Finally, the LLM searched Europe PMC for bat proteomics publications with linked ProteomeXchange accessions, discovering 3 additional PRIDE datasets (\textit{Desmodus rotundus} and \textit{Artibeus jamaicensis}) that had not surfaced through direct keyword searches due to incomplete organism annotations. The final result --- 14 datasets spanning 5 genera across 2 repositories (Supplementary Table~S1) --- represents a comprehensive census that would be extremely difficult to compile manually. This example highlights a critical insight: for an order comprising $\sim$1,400 species ($\sim$20\% of all mammal species), only 14 proteomics datasets exist across all ProteomeXchange repositories, concentrated in just 5 genera. This type of taxonomic gap analysis --- identifying which organisms are underrepresented in public repositories --- is a powerful application of AI-assisted discovery that can guide future data generation efforts and funding decisions.
+
+\subsection{Context-Aware Landscape Analysis}
+
+Beyond specific dataset discovery, the PRIDE MCP server enables rapid landscape analyses. A researcher studying single-cell proteomics can ask: ``What single-cell proteomics datasets are available in PRIDE, and which instruments are most commonly used?'' The LLM invokes \texttt{search\_extensive}, returning 90 matching projects alongside facet breakdowns showing that Orbitrap Exploris 480 (20 projects), Orbitrap Astral (16), and Orbitrap Fusion Lumos (11) are the most frequently used instruments. Similarly, querying Alzheimer's disease proteomics reveals 572 projects across multiple organisms and quantification methods (TMT: 129, label-free: 50, iTRAQ: 24), with MaxQuant (166 projects) and Proteome Discoverer (152) as the dominant analysis software. These aggregated, contextual responses help researchers make informed experimental design decisions based on community practices --- a capability that goes far beyond what traditional search interfaces provide.
+
+% ======================================================================
+\section{Discussion}
+% ======================================================================
+
+\begin{sloppypar}
+The PRIDE MCP server represents the next evolution in PRIDE's AI-assisted infrastructure, building on the foundation established by the PRIDE chatbot \citep{Bai2024}. While the chatbot demonstrated that LLM-based interfaces can effectively improve user interaction with proteomics resources, the MCP architecture overcomes its key limitation --- the reliance on pre-indexed static content --- by enabling direct, real-time access to live APIs and databases. This transition from a retrieval-augmented generation (RAG) approach to a tool-augmented architecture represents a paradigm shift in how researchers interact with proteomics data repositories. Rather than requiring users to learn complex query syntax, navigate multiple web interfaces, or write custom API integration scripts, the MCP architecture enables natural language access to the same underlying data --- lowering the barrier to discovery while increasing the sophistication of possible queries.
+
+Several aspects of this approach merit discussion. First, the \textbf{composability} of MCP tools is a key advantage. Because LLMs can chain multiple tool calls within a single conversation, complex multi-step workflows emerge naturally. For example, an LLM can search for datasets, inspect their metadata, check associated publications, resolve ontology terms, and synthesize a recommendation --- all within a single conversational exchange. This is fundamentally different from traditional search interfaces, where each step requires manual navigation.
+
+Second, the \textbf{democratization of data access} is significant. Researchers who may not be familiar with proteomics-specific terminology, API conventions, or the structure of the PRIDE database can still perform sophisticated discovery tasks through natural language. This is particularly relevant for interdisciplinary researchers entering the proteomics field, clinicians exploring available datasets for translational studies, or computational biologists seeking training data for machine learning models.
+
+Third, the \textbf{MCP standard itself} provides important benefits. As an open protocol with growing adoption across the AI industry, MCP ensures that the PRIDE MCP server is compatible with a wide range of AI assistants and development environments. The same server can be used through Claude Desktop for interactive exploration, through VS Code for integration into bioinformatics workflows, or through custom applications for automated dataset curation pipelines. The recent adoption of MCP by major AI platforms suggests that this interoperability will continue to expand. Other bioinformatics resources --- including genomics (ENA/SRA) \citep{Leinonen2011}, protein sequence databases (UniProt) \citep{UniProtConsortium2023}, and metabolomics repositories --- could benefit from implementing similar MCP servers, creating an ecosystem of AI-accessible scientific data sources.
+
+It is important to note current \textbf{limitations}. LLMs may occasionally misinterpret query intent or hallucinate information not present in tool responses; the structured tool output format mitigates but does not eliminate this risk. The server currently provides read-only access to public data; future versions could support authenticated access for data submitters to manage their own datasets. Additionally, query performance depends on the underlying APIs, and complex multi-source searches may require several seconds to complete.
+\end{sloppypar}
+
+% ======================================================================
+\section{Conclusion}
+% ======================================================================
+
+We present the PRIDE MCP server, an open-source tool that enables LLM-powered discovery of proteomics datasets through natural language interaction. By integrating four major data sources --- PRIDE Archive, ProteomeXchange, Europe PMC, and OLS --- through the standardized MCP protocol, the server transforms AI assistants into knowledgeable proteomics data librarians capable of performing sophisticated, multi-source discovery workflows. The server is deployed as a hosted service, requires no local installation, and is compatible with any MCP-enabled AI client. We believe this approach represents a significant step toward making the growing wealth of public proteomics data more discoverable and reusable, helping researchers find the ``hidden gems'' that can accelerate their work.
+
+\section*{Data and Code Availability}
+
+\begin{sloppypar}
+The PRIDE MCP server is open source and available at \url{https://github.com/PRIDE-Archive/pride-mcp-server} under the Apache 2.0 license. The hosted service is accessible at \url{https://www.ebi.ac.uk/pride/services/pride-mcp}. Documentation and usage examples are provided in the repository.
+\end{sloppypar}
+
+\section*{Author Contributions}
+
+S.K. led the development and implementation of the PRIDE MCP server; S.H., J.B., C.B., D.J.K., and N.S.J. contributed to the development and testing of the underlying PRIDE APIs; J.A.V. reviewed the manuscript; Y.P-R. designed the study and wrote the manuscript.
+
+\section*{Acknowledgements -- Funding}
+
+This work was supported by EMBL core funding; Wellcome [223745/Z/21/Z; 301300/Z/24/Z]; Biotechnology and Biological Sciences Research Council [BB/Y513829/1, BB/S01781X/1, BB/V018779/1, BB/X001911/1]; Engineering and Physical Sciences Research Council [EP/Y035984/1]; UK Research and Innovation [UKRI701]; US National Science Foundation [NSF/2324278].
+
+\section*{Conflict of Interest}
+
+The authors declare no conflict of interest.
+
+\bibliographystyle{proteomics}
+\bibliography{references}
+
+\end{document}

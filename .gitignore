@@ -1,0 +1,10 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+
+#Ignore vscode AI rules
+.github/instructions/codacy.instructions.md

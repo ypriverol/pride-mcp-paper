@@ -1,0 +1,64 @@
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\/\do-\do_}
+\usepackage[margin=1in]{geometry}
+\usepackage{float}
+\usepackage{longtable}
+
+\title{\textbf{Supplementary Information}\\[0.5em]
+\large Finding hidden gems in proteomics data: AI-powered dataset discovery through the PRIDE MCP server}
+
+\author{
+    Selvakumar Kamatchinathan$^{1}$, Suresh Hewapathirana$^{1}$, Jingwen Bai$^{1}$,\\
+    Chakradhar Bandla$^{1}$, Deepti J Kundu$^{1}$, Nithu Sara John$^{1}$,\\
+    Juan Antonio Vizca\'{i}no$^{1}$, Yasset Perez-Riverol$^{1,*}$\\[0.5em]
+    \small $^{1}$European Molecular Biology Laboratory, European Bioinformatics Institute (EMBL-EBI),\\
+    \small Wellcome Trust Genome Campus, Hinxton, Cambridge CB10 1SD, UK\\
+    \small $^{*}$Corresponding author: yperez@ebi.ac.uk
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Supplementary Table S1}
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{Table S1.} Bat (Chiroptera) proteomics datasets identified across ProteomeXchange repositories through multi-step AI-assisted discovery. The LLM searched genus by genus across PRIDE and partner repositories, cross-referenced with Europe PMC publications, and filtered false positives --- a workflow requiring 20+ tool calls across 4 data sources.}
+\label{tab:bats}
+\small
+\begin{tabular}{p{1.8cm} p{1.0cm} p{2.8cm} p{4.0cm} p{1.8cm} p{0.8cm}}
+\toprule
+\textbf{Accession} & \textbf{Repo} & \textbf{Species} & \textbf{Topic} & \textbf{Instrument} & \textbf{Year} \\
+\midrule
+PXD016109 & PRIDE & \textit{Myotis ricketti} & Hibernation/torpor, liver signalling & LTQ Orbitrap & 2020 \\
+PXD018142 & PRIDE & \textit{Myotis lucifugus} & Plasma, white-nose syndrome & LTQ Orbitrap & 2024 \\
+PXD047017 & PRIDE & \textit{Myotis lucifugus} & MHC immunopeptidomics & LTQ & 2024 \\
+PXD000170 & PRIDE & \textit{Pteropus alecto} & Ecological proteomics & LCQ Classic & 2013 \\
+PXD001165 & PRIDE & \textit{Pteropus alecto} & Hendra virus immune response & LTQ & 2014 \\
+PXD017495 & PRIDE & \textit{Pteropus alecto} & Antiviral immunity (dsRNA-IP) & Q Exactive HF & 2020 \\
+PXD053906 & PRIDE & \textit{Pteropus alecto} & COVID-19 / innate immunity & Q Exactive & 2023 \\
+PXD046952 & PRIDE & \textit{Pteropus alecto} & Immunopeptidomics & --- & 2024 \\
+PXD005158 & PRIDE & \textit{Rhinolophus ferrumequinum} & Hibernation, palmitoylation & LTQ Orbitrap & 2016 \\
+PXD022885 & PRIDE & \textit{Desmodus rotundus} & Serum proteome, pathogens & Exploris 480 & 2020 \\
+PXD031075 & PRIDE & \textit{Desmodus rotundus} & Serum, immunological proteins & Exploris 480 & 2022 \\
+PXD036016 & PRIDE & \textit{Artibeus jamaicensis} & SARS-CoV-2 intestinal organoids & Exploris 480 & 2022 \\
+PXD043121 & jPOST & Fruit bat (unspecified) & Human vs.\ bat metabolism, ETC & Orbitrap Fusion & 2024 \\
+PXD021982 & jPOST & Bat (unspecified) & IRF1/IRF7 innate immune response & --- & 2022 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
