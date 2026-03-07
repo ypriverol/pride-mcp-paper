@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(for f in a80fd6f53df2040fe aefbaa6fea2ba439e a1555801d0837220b)",
+      "Bash(do echo \"=== $f ===\")",
+      "Read(//private/tmp/claude-502/-Users-yperez-work-articles-pride-mcp/tasks/**)",
+      "Bash(python3:*)",
+      "Bash(python scripts/merge_blood_accessions.py)",
+      "Bash(pdflatex -interaction=nonstopmode supplementary.tex)",
+      "Bash(/Library/TeX/texbin/bibtex supplementary)",
+      "Bash(/Library/TeX/texbin/pdflatex -interaction=nonstopmode /Users/yperez/work/articles/pride-mcp/main.tex)",
+      "Bash(FILE1=\"/Users/yperez/.claude/projects/-Users-yperez-work-articles-pride-mcp/a588a1c8-fa82-4d3d-8f6e-af2119126ed5/tool-results/mcp-claude_ai_PRIDE_MCP-search_europepmc-1772870695816.txt\")",
+      "Read(//Users/yperez/work/articles/pride-mcp/**)",
+      "Bash(find /Users/yperez/work/articles/pride-mcp/data/UC* -type f)",
+      "Bash(FILE2=\"/Users/yperez/.claude/projects/-Users-yperez-work-articles-pride-mcp/a588a1c8-fa82-4d3d-8f6e-af2119126ed5/tool-results/mcp-claude_ai_PRIDE_MCP-search_europepmc-1772870697655.txt\")",
+      "Bash(/Library/TeX/texbin/pdflatex -interaction=nonstopmode /Users/yperez/work/articles/pride-mcp/supplementary.tex)"
+    ]
+  }
+}

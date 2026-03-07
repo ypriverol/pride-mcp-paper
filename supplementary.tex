@@ -13,13 +13,15 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{float}
 \usepackage{longtable}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
 
 \title{\textbf{Supplementary Information}\\[0.5em]
 \large Finding hidden gems in proteomics data: AI-powered dataset discovery through the PRIDE MCP server}
 
 \author{
-    Selvakumar Kamatchinathan$^{1}$, Suresh Hewapathirana$^{1}$, Jingwen Bai$^{1}$,\\
-    Chakradhar Bandla$^{1}$, Deepti J Kundu$^{1}$, Nithu Sara John$^{1}$,\\
+    Selvakumar Kamatchinathan$^{1}$, Suresh Hewapathirana$^{1}$, Asier Larrea$^{1}$,\\
+    Jingwen Bai$^{1}$, Chakradhar Bandla$^{1}$, Deepti J Kundu$^{1}$, Nithu Sara John$^{1}$,\\
     Juan Antonio Vizca\'{i}no$^{1}$, Yasset Perez-Riverol$^{1,*}$\\[0.5em]
     \small $^{1}$European Molecular Biology Laboratory, European Bioinformatics Institute (EMBL-EBI),\\
     \small Wellcome Trust Genome Campus, Hinxton, Cambridge CB10 1SD, UK\\
@@ -36,9 +38,10 @@
 
 \begin{table}[H]
 \centering
-\caption*{\textbf{Table S1.} Bat (Chiroptera) proteomics datasets identified across ProteomeXchange repositories through multi-step AI-assisted discovery. The LLM searched genus by genus across PRIDE and partner repositories, cross-referenced with Europe PMC publications, and filtered false positives --- a workflow requiring 20+ tool calls across 4 data sources.}
+\caption*{\textbf{Table S1.} Bat (Chiroptera) proteomics datasets identified across ProteomeXchange repositories through the multi-source discovery protocol. The LLM searched genus by genus across PRIDE (L1), cross-referenced with Europe PMC publications (L2), and searched ProteomeXchange partners (L3), filtering false positives --- a workflow requiring 25~tool calls across 4~data sources. Two datasets (PXD058003, PXD058807) were discovered exclusively via L3.}
 \label{tab:bats}
-\small
+\footnotesize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{p{1.8cm} p{1.0cm} p{2.8cm} p{4.0cm} p{1.8cm} p{0.8cm}}
 \toprule
 \textbf{Accession} & \textbf{Repo} & \textbf{Species} & \textbf{Topic} & \textbf{Instrument} & \textbf{Year} \\
@@ -57,8 +60,99 @@ PXD031075 & PRIDE & \textit{Desmodus rotundus} & Serum, immunological proteins &
 PXD036016 & PRIDE & \textit{Artibeus jamaicensis} & SARS-CoV-2 intestinal organoids & Exploris 480 & 2022 \\
 PXD043121 & jPOST & Fruit bat (unspecified) & Human vs.\ bat metabolism, ETC & Orbitrap Fusion & 2024 \\
 PXD021982 & jPOST & Bat (unspecified) & IRF1/IRF7 innate immune response & --- & 2022 \\
+PXD058003 & PRIDE & \textit{Rousettus aegyptiacus} & Bat immunity, barrier tissue evolution & timsTOF Pro 2 & 2024 \\
+PXD058807 & PRIDE & \textit{Eptesicus fuscus} & SARS-CoV-2 in bat cells & maXis & 2025 \\
+\bottomrule
+\end{tabular}}%
+\end{table}
+
+\newpage
+\section*{Supplementary Table S2}
+
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{1.9cm} p{1.1cm} p{0.9cm} p{6.3cm} p{1.1cm}@{}}
+\caption*{\textbf{Table S2.} Blood proteome census (UC4) keyword breakdown. The LLM performed 13~keyword searches across PRIDE, collecting $\sim$1,550 raw hits that deduplicated to 1,096 unique accessions. The Blood Proteoform Atlas (BPA) cluster of 55~sub-accessions \citep{Melani2022} is highlighted.} \\
+\toprule
+\textbf{Keyword} & \textbf{Raw} & \textbf{Human} & \textbf{Notes} & \textbf{MCP} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Keyword} & \textbf{Raw} & \textbf{Human} & \textbf{Notes} & \textbf{MCP} \\
+\midrule
+\endhead
+plasma proteomics & 182 & 154 & Largest single keyword; COVID-19, biomarker studies & 8 \\
+monocyte & 473 & 395 & Many monocyte-derived macrophage/tissue studies (false positives) & 16 \\
+PBMC & 278 & 251 & Includes immunopeptidomics, drug response studies & 12 \\
+erythrocyte & 304 & 194 & \textit{P.\ falciparum} malaria studies filtered as false positives & 8 \\
+whole blood & 142 & 109 & Drug effects, inflammatory response studies & 6 \\
+serum proteomics & 78 & 58 & Biomarker discovery, DIA/SWATH workflows & 4 \\
+platelet proteome & 31 & 26 & Cardiovascular, bleeding disorders & 2 \\
+blood proteome & 28 & 15 & Broad term; includes veterinary studies & 2 \\
+neutrophil proteome & 16 & 11 & COVID-19, infection, inflammation & 1 \\
+T cell proteome & 21 & 6 & Mostly mouse; 6 human datasets & 1 \\
+B cell proteome & 3 & 3 & EBV, host--pathogen interaction & 1 \\
+NK cell proteome & 1 & 1 & Ovarian cancer tumor microenvironment & 1 \\
+dendritic cell proteome & 1 & 0 & Mouse only --- excluded & 1 \\
+\midrule
+\textbf{Total (raw)} & \textbf{$\sim$1,550} & & & \textbf{63} \\
+\textbf{Deduplicated} & \textbf{1,096} & & 174 accessions matched 2+ keywords & \\
+\textbf{High-conf.\ (3+ kw)} & \textbf{72} & & 55 = BPA cluster; 17 independent projects & \\
+\bottomrule
+\end{longtable}
+
+\vspace{1em}
+\begin{sloppypar}
+\noindent\textbf{Key findings:}
+\begin{itemize}[nosep]
+\item The Blood Proteoform Atlas (BPA; PXD026123--PXD026178) dominates the high-confidence subset: 55~sub-accessions covering 21~blood cell types (erythrocytes, monocytes, neutrophils, platelets, T~cells, B~cells, NK~cells, dendritic cells, PBMCs, and plasma), identified as a single project through semantic analysis.
+\item False-positive filtering was critical: ``monocyte'' returned 395 human datasets but many studied monocyte-derived cells in tissue contexts; ``erythrocyte'' returned 194 human datasets but included \textit{Plasmodium falciparum} malaria infection studies.
+\item The equivalent programmatic approach would require $\sim$300 lines of Python code for API calls, pagination, deduplication, and organism filtering, plus extensive manual curation for the semantic classification that the LLM performed automatically.
+\end{itemize}
+\end{sloppypar}
+
+\newpage
+\section*{Supplementary Table S3}
+
+\begin{table}[H]
+\centering
+\caption*{\textbf{Table S3.} Multi-source discovery protocol results per use case. For each UC, the LLM independently searched PRIDE (L1), EuropePMC (L2), and ProteomeXchange (L3), then cross-referenced results. ``L2 papers'' reports the number of publications with linked PRIDE data found via EuropePMC. ``L3 non-PRIDE'' counts datasets found exclusively in partner repositories (iProX, MassIVE, jPOST, PanoramaPublic, PeptideAtlas).}
+\label{tab:threelegs}
+\small
+\begin{tabular}{p{2.5cm} cccc}
+\toprule
+\textbf{Metric} & \textbf{UC1} & \textbf{UC2} & \textbf{UC3} & \textbf{UC4} \\
+\midrule
+\multicolumn{5}{l}{\textit{L1: PRIDE keyword/facet search}} \\
+\quad MCP calls & 1 & 12 & 1 & 63 \\
+\quad Datasets & 6 & 14 & 90 & 1,096 \\
+\midrule
+\multicolumn{5}{l}{\textit{L2: EuropePMC literature search}} \\
+\quad MCP calls & 2 & 2 & 2 & 3 \\
+\quad Papers found & 46 & 34 & 2,229 & 10,941 \\
+\quad Unique datasets & 0 & 0 & 0 & 0 \\
+\midrule
+\multicolumn{5}{l}{\textit{L3: ProteomeXchange cross-repository}} \\
+\quad MCP calls & 2 & 11 & 2 & 5 \\
+\quad Total datasets & 107 & 14 & 81 & 350 \\
+\quad iProX & 16 & 0 & 15 & $\sim$61 \\
+\quad MassIVE & 9 & 0 & 8 & $\sim$23 \\
+\quad jPOST & 1 & 2 & 8 & $\sim$9 \\
+\quad PanoramaPublic & 4 & 0 & 2 & $\sim$8 \\
+\quad PeptideAtlas & 0 & 0 & 0 & $\sim$1 \\
+\quad L3 non-PRIDE & 30 & 0$^a$ & 33 & $\sim$68 \\
+\midrule
+\multicolumn{5}{l}{\textit{Combined}} \\
+\quad Total MCP calls & 5 & 25 & 5 & 71 \\
+\quad Total datasets & 36 & 16 & 123 & 1,164 \\
 \bottomrule
 \end{tabular}
+
+\vspace{0.3em}
+\footnotesize{$^a$~UC2 L3 found 2 additional PRIDE datasets (\textit{Rousettus aegyptiacus}, \textit{Eptesicus fuscus}) not in L1 genus scope, but these are in PRIDE (not partner repos), so L3 non-PRIDE = 0. UC4 L3 counts are estimates due to significant overlap between plasma/serum/blood/PBMC keyword searches across repositories.}
 \end{table}
+
+\bibliographystyle{proteomics}
+\bibliography{references}
 
 \end{document}
