@@ -36,6 +36,6 @@ pdflatex supplementary
 
 ## Authors
 
-Selvakumar Kamatchinathan, Suresh Hewapathirana, Jingwen Bai, Chakradhar Bandla, Deepti J Kundu, Nithu Sara John, Juan Antonio Vizcaino, Yasset Perez-Riverol
+Selvakumar Kamatchinathan, Suresh Hewapathirana, Asier Larrea, Chakradhar Bandla, Boma Brown-Harry, Jingwen Bai, Deepti J Kundu, Nithu Sara John, Juan Antonio Vizcaíno, Yasset Perez-Riverol
 
 European Molecular Biology Laboratory, European Bioinformatics Institute (EMBL-EBI), Wellcome Trust Genome Campus, Hinxton, Cambridge CB10 1SD, UK
